@@ -109,15 +109,13 @@ class TrackingSessionController extends Controller
             $validated['cursor'] ?? null
         );
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Session locations retrieved successfully.',
-            'data' => TrackingLocationResource::collection(
+
+        return $this->cursorPaginated(
+            $locations,
+            TrackingLocationResource::collection(
                 collect($locations->items())
             )->resolve($request),
-            'meta' => [
-                'next_cursor' => $locations->nextCursor()?->encode(),
-            ],
-        ]);
+            'Session locations retrieved successfully.'
+        );
     }
 }
