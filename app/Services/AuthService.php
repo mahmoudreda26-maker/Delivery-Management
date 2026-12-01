@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
+
     public function login(
         array $credentials,
         RefreshTokenService $refreshTokenService,
@@ -31,11 +32,18 @@ class AuthService
             ]);
         }
 
-
         $user = Auth::user();
 
+        if (!$user->is_active) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => ['Account is disabled.'],
+            ]);
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
-        
+
         $loginHistoryServiec->store($user, $request);
 
         $refreshToken = $refreshTokenService->issue($user);

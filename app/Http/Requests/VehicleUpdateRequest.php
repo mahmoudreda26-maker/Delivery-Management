@@ -12,17 +12,17 @@ class VehicleUpdateRequest extends FormRequest
         return true;
     }
 
+
     public function rules(): array
     {
-        $vehicleId = $this->route('vehicle');
+        $vehicleId = $this->route('id');
 
         return [
-            'driver_id' => ['nullable', 'exists:users,id'],
-            'plate_number' => ['nullable', 'string', 'max:20', Rule::unique('vehicles', 'plate_number')->ignore($vehicleId)],
-            'model' => ['nullable', 'string', 'max:100'],
-            'type' => ['nullable', 'string', Rule::in(['truck', 'van', 'car', 'motorcycle'])],
-            'status' => ['nullable', 'string', Rule::in(['idle', 'active', 'offline'])],
-            'year' => ['nullable', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
+            'plate_number' => ['sometimes', 'string', 'max:20', Rule::unique('vehicles', 'plate_number')->ignore($vehicleId)],
+            'type' => ['sometimes', 'string', Rule::in(['truck', 'van', 'car', 'motorcycle'])],
+            'model' => ['sometimes', 'string', 'max:100'],
+            'year' => ['sometimes', 'nullable', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
+            'driver_id' => ['sometimes', 'nullable', 'string', Rule::exists('users', 'id')->where('role', 'driver'), Rule::unique('vehicles', 'user_id')->ignore($vehicleId, 'id')],
         ];
     }
 }

@@ -38,8 +38,10 @@ class VehicleRepository
 
 
 
-    public function assignDriver(string $vehicleId, string $driverId): ?Vehicle
-    {
+    public function assignDriver(
+        string $vehicleId,
+        ?string $driverId
+    ): ?Vehicle {
         $vehicle = Vehicle::find($vehicleId);
 
         if (!$vehicle) {
@@ -51,6 +53,7 @@ class VehicleRepository
 
         return $vehicle->load('driver');
     }
+
 
 
     public function getLiveLocations()

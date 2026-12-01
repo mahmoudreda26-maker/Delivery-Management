@@ -29,7 +29,7 @@ class TrackingSession extends Model
 
     public function driver(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class , 'driver_id');
     }
 
     public function vehicle(): BelongsTo

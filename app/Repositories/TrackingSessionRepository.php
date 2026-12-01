@@ -2,18 +2,38 @@
 
 namespace App\Repositories;
 
-use Illuminate\Pagination\CursorPaginator;
 use App\Models\TrackingSession;
 use App\Models\User;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Models\Vehicle;
+use Illuminate\Pagination\CursorPaginator;
 
 class TrackingSessionRepository
 {
-    public function start(User $driver): TrackingSession
+
+    public function active(User $driver): ?TrackingSession
     {
-        $vehicle = $driver->vehicle;
-        return TrackingSession::create(['driver_id' => $driver->id, 'vehicle_id' => $vehicle->id, 'started_at' => now(), 'status' => 'active',]);
+        return TrackingSession::where('driver_id', $driver->id)
+            ->where('status', 'active')
+            ->latest('started_at')
+            ->first();
     }
+
+    public function activeByVehicle(Vehicle $vehicle): ?TrackingSession
+    {
+        return TrackingSession::where('vehicle_id', $vehicle->id)
+            ->where('status', 'active')
+            ->first();
+    }
+
+    public function start(User $driver,Vehicle $vehicle): TrackingSession {
+        return TrackingSession::create([
+            'driver_id' => $driver->id,
+            'vehicle_id' => $vehicle->id,
+            'started_at' => now(),
+            'status' => 'active',
+        ]);
+    }
+
     public function end(User $driver): ?TrackingSession
     {
         $session = TrackingSession::where('driver_id', $driver->id)->where('status', 'active')->latest('started_at')->first();
@@ -23,10 +43,7 @@ class TrackingSessionRepository
         $session->update(['ended_at' => now(), 'status' => 'completed',]);
         return $session->fresh();
     }
-    public function active(User $driver): ?TrackingSession
-    {
-        return TrackingSession::where('driver_id', $driver->id)->where('status', 'active')->latest('started_at')->first();
-    }
+
     public function getAll()
     {
         return TrackingSession::with(['driver', 'vehicle',])->latest('started_at')->get();

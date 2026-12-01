@@ -16,12 +16,12 @@ class FailedLoginAttemptController extends Controller
     {
         $user = Auth::user();
 
-
-        $attempts = $failedLoginAttemptService->getUserAttempts($user->email);
+        $attempts = $failedLoginAttemptService->getAllAttempts($user->email);
         return $this->paginated($attempts);
     }
 
-    public function  destory(FailedLoginAttemptService $failedLoginAttemptService)
+
+    public function  destroy(FailedLoginAttemptService $failedLoginAttemptService)
     {
         $deleted = $failedLoginAttemptService->deleteOldAttempts();
 

@@ -21,8 +21,8 @@ class TrackingResource extends JsonResource
             ],
 
             'driver' => [
-                'driver_id' => $this->user_id,
-                'driver_name' => $this->user->name,
+                'id' => $this->driver?->id,
+                'name' => $this->driver?->name,
             ],
 
             'location' => [

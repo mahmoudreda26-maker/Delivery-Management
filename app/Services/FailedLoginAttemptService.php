@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Services;
-
 use App\Models\FailedLoginAttempt;
 
 class FailedLoginAttemptService
@@ -17,12 +16,13 @@ class FailedLoginAttemptService
         ]);
     }
 
-    public function getUserAttempts(string $email)
-    {
+     public function getAllAttempts(string $email){
         return FailedLoginAttempt::where('email', $email)
             ->latest('attempted_at')
             ->paginate(10);
-    }
+     }
+
+
 
     public function deleteOldAttempts()
     {

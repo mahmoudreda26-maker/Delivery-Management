@@ -15,26 +15,58 @@ class VehicleService
     {
         return $this->vehicleRepository->getAllVehicles();
     }
+
     public function createVehicle(array $data): Vehicle
     {
+        if (array_key_exists('driver_id', $data)) {
+            $data['user_id'] = $data['driver_id'];
+            unset($data['driver_id']);
+        }
+
         $data['id'] = (string) Str::uuid();
+
         $vehicle = $this->vehicleRepository->createVehicle($data);
-        $this->activityLogService->log(user: Auth::user(), subject: $vehicle, event: 'created', description: 'Vehicle created successfully.', request: request());
+
+        $this->activityLogService->log(
+            user: Auth::user(),
+            subject: $vehicle,
+            event: 'created',
+            description: 'Vehicle created successfully.',
+            request: request()
+        );
+
         return $vehicle;
     }
+
     public function getVehicleById(string $id): ?Vehicle
     {
         return $this->vehicleRepository->getVehicleById($id);
     }
+
     public function updateVehicle(string $id, array $data): bool
     {
+        if (array_key_exists('driver_id', $data)) {
+            $data['user_id'] = $data['driver_id'];
+            unset($data['driver_id']);
+        }
+
         $updated = $this->vehicleRepository->updateVehicle($id, $data);
+
         if ($updated) {
             $vehicle = $this->vehicleRepository->getVehicleById($id);
-            $this->activityLogService->log(user: Auth::user(), subject: $vehicle, event: 'updated', description: 'Vehicle updated successfully.', request: request());
+
+            $this->activityLogService->log(
+                user: Auth::user(),
+                subject: $vehicle,
+                event: 'updated',
+                description: 'Vehicle updated successfully.',
+                request: request()
+            );
         }
+
         return $updated;
     }
+
     public function deleteVehicle(string $id): bool
     {
         $vehicle = $this->vehicleRepository->getVehicleById($id);
@@ -45,7 +77,8 @@ class VehicleService
         return $this->vehicleRepository->deleteVehicle($id);
     }
 
-    public function assignDriver(string $vehicleId, string $driverId)
+
+    public function assignDriver(string $vehicleId, ?string $driverId)
     {
         $vehicle = $this->vehicleRepository->assignDriver(
             $vehicleId,
@@ -56,18 +89,27 @@ class VehicleService
             return null;
         }
 
-        event(new VehicleAssigned($vehicle->driver, $vehicle));
+        if ($driverId !== null) {
+            event(new VehicleAssigned($vehicle->driver, $vehicle));
+
+            $event = 'driver_assigned';
+            $description = 'Driver assigned to vehicle.';
+        } else {
+            $event = 'driver_unassigned';
+            $description = 'Driver unassigned from vehicle.';
+        }
 
         $this->activityLogService->log(
             user: Auth::user(),
             subject: $vehicle,
-            event: 'driver_assigned',
-            description: 'Driver assigned to vehicle.',
+            event: $event,
+            description: $description,
             request: request()
         );
 
         return $vehicle;
     }
+
 
     public function getLiveLocations()
     {

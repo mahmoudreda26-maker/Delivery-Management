@@ -37,9 +37,16 @@ class LocationController extends Controller
         LocationHistoryRequest $request,
         LocationService $locationService
     ) {
-        $locations = $locationService->history(
-            $request->validated()
+        $vehicle = $request->user()->vehicle;
+
+        abort_if(!$vehicle, 422, 'No vehicle assigned.');
+
+        $data = array_merge(
+            $request->validated(),
+            ['vehicle_id' => $vehicle->id]
         );
+
+        $locations = $locationService->history($data);
 
         return $this->success(
             LocationResource::collection($locations),
@@ -75,7 +82,7 @@ class LocationController extends Controller
             'Latest locations retrieved successfully.'
         );
     }
-    public function sync(Request $request ,LocationService $locationService)
+    public function sync(Request $request, LocationService $locationService)
     {
         $result = $locationService->syncLocations(
             $request->input('locations')

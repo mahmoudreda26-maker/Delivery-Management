@@ -14,12 +14,13 @@ class LocationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'latitude' => ['nullable', 'numeric'],
-            'longitude' => ['nullable', 'numeric'],
-            'speed' => ['nullable', 'numeric'],
-            'accuracy' => ['nullable', 'numeric'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'speed' => ['nullable', 'numeric', 'min:0'],
+            'accuracy' => ['nullable', 'numeric', 'min:0'],
+
             'heading' => ['nullable', 'numeric', 'between:0,360'],
-            'recorded_at' => ['nullable', 'date'],
+            'recorded_at' => ['required', 'date'],
         ];
     }
 }

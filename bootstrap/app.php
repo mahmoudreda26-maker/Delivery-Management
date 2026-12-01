@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withBroadcasting(
         __DIR__.'/../routes/channels.php',
-        ['middleware' => ['auth:sanctum', 'role:driver']]
+      ['prefix' => 'api', 'middleware' => ['auth:sanctum']]
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();

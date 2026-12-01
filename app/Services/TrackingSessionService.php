@@ -6,9 +6,9 @@ use App\Events\TrackingSessionEnded;
 use App\Events\TrackingSessionStarted;
 use App\Models\TrackingSession;
 use App\Models\User;
-use Illuminate\Pagination\CursorPaginator;
+use App\Models\Vehicle;
 use App\Repositories\TrackingSessionRepository;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -18,10 +18,17 @@ class TrackingSessionService
         protected TrackingSessionRepository $trackingSessionRepository
     ) {}
 
+
     public function start(User $driver): TrackingSession
     {
         $trackingSession = DB::transaction(function () use ($driver) {
 
+            // Lock driver row
+            $driver = User::whereKey($driver->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Get assigned vehicle
             $vehicle = $driver->vehicle;
 
             if (!$vehicle) {
@@ -32,7 +39,14 @@ class TrackingSessionService
                 ]);
             }
 
-            $activeSession = $this->trackingSessionRepository->active($driver);
+            // Lock vehicle row
+            $vehicle = Vehicle::whereKey($vehicle->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Check active session for driver
+            $activeSession = $this->trackingSessionRepository
+                ->active($driver);
 
             if ($activeSession) {
                 throw ValidationException::withMessages([
@@ -42,13 +56,28 @@ class TrackingSessionService
                 ]);
             }
 
-            return $this->trackingSessionRepository->start($driver);
+            // Check active session for vehicle
+            $vehicleInUse = $this->trackingSessionRepository
+                ->activeByVehicle($vehicle);
+
+            if ($vehicleInUse) {
+                throw ValidationException::withMessages([
+                    'vehicle' => [
+                        'VEHICLE_ALREADY_IN_USE'
+                    ],
+                ]);
+            }
+
+            // Create tracking session
+            return $this->trackingSessionRepository
+                ->start($driver, $vehicle);
         });
 
         event(new TrackingSessionStarted($trackingSession));
 
         return $trackingSession;
     }
+
 
     public function end(User $driver): TrackingSession
     {
@@ -84,14 +113,14 @@ class TrackingSessionService
 
 
     public function getLocations(
-    TrackingSession $session,
-    int $limit = 100,
-    ?string $cursor = null
-): CursorPaginator {
-    return $this->trackingSessionRepository->getLocations(
-        $session,
-        $limit,
-        $cursor
-    );
-}
+        TrackingSession $session,
+        int $limit = 100,
+        ?string $cursor = null
+    ): CursorPaginator {
+        return $this->trackingSessionRepository->getLocations(
+            $session,
+            $limit,
+            $cursor
+        );
+    }
 }
