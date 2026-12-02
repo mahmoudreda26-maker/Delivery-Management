@@ -8,7 +8,9 @@ class DriverRepository
 {
     public function getDrivers()
     {
-        return User::where('role', 'driver')->paginate(10);
+        return User::where('role', 'driver')
+            ->with('vehicle')
+            ->paginate(10);
     }
     public function getDriver(string $id)
     {

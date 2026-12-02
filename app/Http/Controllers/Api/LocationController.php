@@ -11,7 +11,7 @@ use App\Models\Vehicle;
 use App\Services\LocationService;
 use App\Services\TrackingService;
 use App\Traits\ApiResponse;
-use Illuminate\Http\Request;
+use App\Http\Requests\SyncLocationsRequest;
 
 class LocationController extends Controller
 {
@@ -82,10 +82,12 @@ class LocationController extends Controller
             'Latest locations retrieved successfully.'
         );
     }
-    public function sync(Request $request, LocationService $locationService)
-    {
+    public function sync(
+        SyncLocationsRequest $request,
+        LocationService $locationService
+    ) {
         $result = $locationService->syncLocations(
-            $request->input('locations')
+            $request->validated('locations')
         );
 
         return $this->success(

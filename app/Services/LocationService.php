@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Location;
-use App\Models\TrackingSession;
+use App\Jobs\ProcessLocationJob;
 use App\Models\Vehicle;
 use App\Repositories\LocationRepository;
 use App\Repositories\TrackingSessionRepository;
@@ -32,7 +32,7 @@ class LocationService
         return $this->locationRepository->latestLocations();
     }
 
-      public function syncLocations(array $locations): array
+    public function syncLocations(array $locations): array
     {
         $successful = [];
         $alreadySynced = [];
@@ -93,8 +93,9 @@ class LocationService
                     'received_at' => now(),
                 ]);
 
-                $successful[] = $createdLocation->client_uuid;
+                ProcessLocationJob::dispatch($createdLocation);
 
+                $successful[] = $createdLocation->client_uuid;
             } catch (\Throwable $e) {
                 $failed[] = [
                     'client_uuid' => $location['client_uuid'] ?? null,

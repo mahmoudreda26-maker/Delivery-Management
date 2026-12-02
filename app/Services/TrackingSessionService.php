@@ -93,7 +93,13 @@ class TrackingSessionService
                 ]);
             }
 
-            return $this->trackingSessionRepository->end($driver);
+            $endedSession = $this->trackingSessionRepository->end($driver);
+
+            $endedSession->vehicle()->update([
+                'status' => 'idle',
+            ]);
+
+            return $endedSession;
         });
 
         event(new TrackingSessionEnded($trackingSession));

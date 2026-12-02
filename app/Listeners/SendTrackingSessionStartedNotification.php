@@ -5,8 +5,9 @@ namespace App\Listeners;
 use App\Events\TrackingSessionStarted;
 use App\Models\User;
 use App\Notifications\TrackingSessionStartedNotification;
+use Illuminate\Contracts\Queue\ShouldQueue;
 
-class SendTrackingSessionStartedNotification
+class SendTrackingSessionStartedNotification implements ShouldQueue
 {
     /**
      * Create the event listener.

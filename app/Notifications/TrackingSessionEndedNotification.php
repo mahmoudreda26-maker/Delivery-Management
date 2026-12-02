@@ -42,7 +42,7 @@ class TrackingSessionEndedNotification extends Notification
         ],
         'vehicle' => [
             'id' => $this->vehicle->id,
-            'name' => $this->vehicle->name,
+            'model' => $this->vehicle->model,
             'plate_number' => $this->vehicle->plate_number,
         ],
     ];

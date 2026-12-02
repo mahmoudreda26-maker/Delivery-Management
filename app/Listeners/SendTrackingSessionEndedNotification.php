@@ -6,9 +6,9 @@ use App\Events\TrackingSessionEnded;
 use App\Models\User;
 use App\Notifications\TrackingSessionEndedNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 
-class SendTrackingSessionEndedNotification
+
+class SendTrackingSessionEndedNotification implements ShouldQueue
 {
     /**
      * Create the event listener.

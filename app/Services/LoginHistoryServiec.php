@@ -11,7 +11,7 @@ class LoginHistoryServiec
 
     public function store(User $user, Request $request)
     {
-       $history = LoginHistory::create([
+        $history = LoginHistory::create([
             'user_id' => $user->id,
             'login_at' => now(),
             'logout_at' => null,
@@ -37,13 +37,14 @@ class LoginHistoryServiec
     }
     public function getUserHistory(User $user)
     {
-        return $user->loginHistories()
+        return $user->login_histories()
             ->latest('login_at')
             ->paginate(15);
     }
+
     public function getLastLogin(User $user)
     {
-        return $user->loginHistories()
+        return $user->login_histories()
             ->latest('login_at')
             ->first();
     }

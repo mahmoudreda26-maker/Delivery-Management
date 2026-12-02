@@ -7,20 +7,15 @@ use App\Models\Location;
 use App\Models\TrackingSession;
 use App\Models\User;
 use App\Models\Vehicle;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class TrackingService
 {
-    public function __construct(
-        protected ActivityLogService $activityLogService
-    ) {}
-
     public function updateAndBroadcastLocation(
         User $user,
         array $data
     ): Location {
-        
+
         $vehicle = Vehicle::where('user_id', $user->id)->first();
 
         if (!$vehicle) {
@@ -60,14 +55,6 @@ class TrackingService
         $vehicle->update([
             'status' => 'active',
         ]);
-
-        $this->activityLogService->log(
-            user: Auth::user(),
-            subject: $location,
-            event: 'location_updated',
-            description: 'Driver location updated successfully.',
-            request: request()
-        );
 
         event(new LocationUpdated($location));
 

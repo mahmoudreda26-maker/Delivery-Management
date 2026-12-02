@@ -13,7 +13,7 @@ return new class extends Migration
 
             $table->foreignId('driver_id')
                 ->constrained('users')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->foreignId('vehicle_id')
                 ->constrained('vehicles')
