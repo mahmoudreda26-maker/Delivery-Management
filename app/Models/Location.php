@@ -5,12 +5,15 @@ namespace App\Models;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Traits\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Location extends Model
 {
+    use BelongsToCompany;
+    
     protected $fillable = [
         'user_id',
         'vehicle_id',
@@ -50,5 +53,9 @@ class Location extends Model
     public function trackingSession(): BelongsTo
     {
         return $this->belongsTo(TrackingSession::class);
+    }
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
     }
 }
