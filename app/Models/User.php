@@ -4,21 +4,27 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\ActivityLog;
+use App\Models\Location;
+use App\Models\LoginHistory;
 use App\Models\RefreshToken;
 use App\Models\Vehicle;
+use App\Traits\BelongsToCompany;
 use Database\Factories\UserFactory;
+use Faker\Provider\th_TH\Company;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens , SoftDeletes ;
+    use HasFactory, Notifiable, HasApiTokens, SoftDeletes
+     ,  BelongsToCompany;
 
     /**
      * The attributes that are mass assignable.
@@ -56,6 +62,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
 
     public function vehicle()
     {
@@ -78,8 +88,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(ActivityLog::class);
     }
-    public function hasRole(string $role):bool
+    public function hasRole(string $role): bool
     {
         return $this->role === $role;
-    }    
+    }
 }
